@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IoV Safe Speed</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5.3.1/index.css">
+<style>
+:root{--teal:#0b5c68;--teal2:#2f8f98;--tint:#dcefef;--ink:#10282c;--mute:#526669;--line:#e3ebec;--card:#fff;--alert:#b23a22;--alert-bg:#fbe9e4;--r:22px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:#a9d5d6}
+body{margin:0;min-height:100dvh;color:var(--ink);font:15px/1.5 "Figtree Variable","Segoe UI",system-ui,sans-serif;background:linear-gradient(170deg,#eff2f3 0%,#dfe7e8 28%,#b4d1cd 62%,#93d2d6 100%) fixed;padding:28px}
+h1,h2,h3,p{margin:0}h1{font-size:26px;font-weight:600;line-height:1.25}h2{font-size:15px;font-weight:600}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #0b5c6888;outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shell{max-width:1360px;margin:auto;background:#ffffff66;border:3px solid #ffffffd9;border-radius:38px;padding:18px;box-shadow:0 24px 60px #1c55591f}
+.top{background:#fff;border-radius:26px;min-height:60px;padding:8px 10px 8px 24px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;color:var(--teal);margin-right:auto}
+.brand svg{width:26px;height:26px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #c5d8da;background:#fff;font-weight:500;white-space:nowrap;transition:background .18s}
+.pill:hover{background:var(--tint)}.pill.main{background:var(--teal);border-color:var(--teal);color:#fff}.pill.main:hover{background:#084650}.pill:disabled{opacity:.5;cursor:default}
+#state:has(+[hidden]){margin-right:14px}#state{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;color:var(--teal)}#state::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}#state.bad{color:var(--alert)}
+.body{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:26px 14px 14px 0}
+nav{display:flex;flex-direction:column;gap:14px;align-items:center;padding-top:96px}
+nav a{display:grid;justify-items:center;gap:5px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:500;min-width:64px}
+nav a span{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:background .18s,color .18s}
+nav a:hover span{background:var(--tint)}nav a[aria-current] span{background:var(--teal);color:#fff}nav a[aria-current]{font-weight:700}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px;min-height:76px}.head>div:last-child{display:flex;gap:10px;flex-wrap:wrap;position:relative}
+.sub{color:#3f5457;margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border-radius:var(--r);padding:18px 20px;min-width:0;display:flex;flex-direction:column}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.stack{display:grid;gap:14px;grid-template-rows:1fr 1fr}
+.ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;min-height:36px}.ch h2{margin-right:auto}
+.ic{width:34px;height:34px;border-radius:50%;background:#edf5f5;color:var(--teal);display:grid;place-items:center}.ic svg{width:17px;height:17px}
+.num{font-size:31px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:auto}.num small{font-size:15px;font-weight:500;color:var(--mute);letter-spacing:0}
+.chip{display:inline-block;align-self:flex-start;margin-top:8px;font-size:12.5px;font-weight:500;padding:3px 10px;border-radius:12px;background:var(--tint);color:#094c56}.chip.up{background:var(--alert-bg);color:#94301b}
+.seg{display:inline-flex;background:#edf3f3;border-radius:20px;padding:3px}.seg button{border:0;background:none;border-radius:17px;min-height:38px;padding:0 14px;font-size:14px;font-weight:500}.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+select{min-height:44px;border-radius:22px;border:1px solid #c5d8da;background:#fff;padding:0 12px;font-size:14px}
+.chart{position:relative;min-height:230px;flex:1}.chart svg{display:block;width:100%;border-radius:12px;touch-action:pan-y}.chart text{font-size:12px;fill:var(--mute)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px}
+.mute{color:var(--mute);font-size:14px}
+#gauge{text-align:center;margin:auto 0}#gauge svg{width:100%;max-width:290px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.facts div{background:#f1f6f6;border-radius:14px;padding:10px 14px}.facts b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap}tr:last-child td{border-bottom:0}th{color:var(--mute);font-weight:500}th button{border:0;background:none;padding:6px 0;font-weight:600;color:var(--mute)}th[aria-sort] button{color:var(--teal)}
+.tw{overflow-x:auto}
+.pop{position:absolute;right:0;top:52px;z-index:20;width:330px;max-width:calc(100vw - 40px);background:#fff;border-radius:20px;padding:16px;box-shadow:0 18px 50px #0d3b4240}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.presets button{border:1px solid #d3e1e2;background:#fff;border-radius:14px;min-height:44px}.presets button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}label{font-size:13px;font-weight:500;color:var(--mute)}input{width:100%;min-height:44px;border-radius:12px;border:1px solid #c5d8da;background:#fff;padding:0 10px;color:var(--ink);font-size:15px;margin-top:4px}
+.err{color:var(--alert);font-size:14px;min-height:21px}
+.ins{list-style:none;margin:0;padding:0}.ins li{padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}.ins li:last-child{border:0}
+.heat{display:grid;grid-template-columns:36px repeat(24,minmax(0,1fr));gap:3px;align-items:center;font-size:12px;color:var(--mute)}.heat i{display:block;height:27px;border-radius:5px}.heat span.h{text-align:left;white-space:nowrap;overflow:visible;width:0}
+.bar{display:grid;grid-template-columns:130px 1fr 84px;gap:12px;align-items:center;padding:9px 0;font-size:14px}.bar div{height:16px;border-radius:8px;background:#edf3f3;overflow:hidden}.bar div i{display:block;height:100%;border-radius:8px}.bar b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.cal .wd{text-align:center;font-size:13px;color:var(--mute);font-weight:600;padding:4px}
+.cal button{border:2px solid transparent;border-radius:14px;min-height:82px;padding:8px 10px;text-align:left;background:#f3f7f7;display:flex;flex-direction:column;transition:border-color .18s}.cal button:hover{border-color:#8dbbc0}.cal button[aria-pressed=true]{border-color:var(--ink)}.cal button:disabled{opacity:.45;cursor:default;border-color:transparent}.cal b{font-weight:600;font-size:14px}.cal em{font-style:normal;margin-top:auto;font-size:13px;line-height:1.3}.cal .now b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.round{width:44px;height:44px;border-radius:50%;border:1px solid #c5d8da;background:#fff;display:grid;place-items:center}
+.note{background:#fff;border-radius:16px;padding:12px 18px;margin-bottom:14px}.note.bad{color:var(--alert)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:22px;z-index:50;max-width:calc(100vw - 40px)}
+#login{max-width:400px;margin:10vh auto;background:#fff;border-radius:30px;padding:34px;display:grid;gap:16px}#login .brand{margin:0}
+@media(max-width:1080px){.s3,.s4,.s5{grid-column:span 6}.s6,.s7,.s8{grid-column:span 12}.stack{grid-column:span 12;grid-template:auto/1fr 1fr}.stack .num{margin-top:12px}}
+@media(max-width:720px){body{padding:10px 10px 92px}.shell{border-radius:28px;padding:10px}.body{display:block;padding:18px 4px 4px}.top{padding-left:16px;gap:8px}.brand{font-size:16px}
+nav{position:fixed;z-index:30;left:10px;right:10px;bottom:10px;flex-direction:row;justify-content:space-around;background:#fff;border-radius:26px;padding:7px 4px;box-shadow:0 8px 30px #0d3b4233}nav a{gap:1px}nav a span{width:44px;height:36px;border-radius:18px;background:none}
+#toast{bottom:104px}.s3,.s4,.s5{grid-column:span 12}.card{padding:16px}h1{font-size:22px}.num{font-size:26px}.pop{right:auto;left:0}
+.pill{padding:0 13px;font-size:14px}#v-calendar .ch h2#calT{width:100%}#calNow{margin-right:auto}.head>div:last-child{gap:8px}.cal{gap:4px}.cal button{min-height:58px;padding:5px 6px}.cal em small{display:none}.heat{gap:2px;grid-template-columns:30px repeat(24,minmax(0,1fr))}.heat i{height:22px;border-radius:3px}.bar{grid-template-columns:104px 1fr 72px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="bars" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+<symbol id="speed" viewBox="0 0 24 24"><path d="M5 18a9 9 0 1 1 14 0M12 14l4-5"/></symbol>
+<symbol id="ruler" viewBox="0 0 24 24"><path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5L16.5 11M5 20h14"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol><symbol id="right" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M11 12h9M17 8.5l3.5 3.5-3.5 3.5"/></symbol>
+</defs></svg>
+
+<form id="login" hidden>
+  <div class="brand"><svg class="i"><use href="#speed"/></svg>IoV Safe Speed</div>
+  <h1>Log in</h1>
+  <label>Email<input id="em" type="email" autocomplete="username" required></label>
+  <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+  <div id="err" class="err" role="alert"></div>
+  <button class="pill main" id="go" style="justify-content:center">Log in</button>
+</form>
+
+<div id="app" class="shell" hidden>
+  <header class="top"><div class="brand"><svg class="i"><use href="#speed"/></svg>IoV Safe Speed</div>
+    <div id="state" role="status">Connecting</div>
+    <button class="pill" id="out" aria-label="Log out"><svg class="i"><use href="#exit"/></svg></button></header>
+  <div class="body">
+    <nav aria-label="Main">
+      <a href="#overview"><span><svg class="i"><use href="#home"/></svg></span>Overview</a>
+      <a href="#analysis"><span><svg class="i"><use href="#bars"/></svg></span>Analysis</a>
+      <a href="#calendar"><span><svg class="i"><use href="#cal"/></svg></span>Calendar</a>
+      <a href="#events"><span><svg class="i"><use href="#list"/></svg></span>Events</a>
+    </nav>
+    <main>
+      <div class="head"><div><h1 id="title" tabindex="-1" style="outline:0"></h1><p class="sub" id="sub"></p></div>
+        <div id="tools"><button class="pill" id="rangeBtn" aria-expanded="false" aria-controls="pop"><svg class="i"><use href="#cal"/></svg><span id="rangeTxt"></span></button>
+          <button class="pill main" id="pdf"><svg class="i"><use href="#down"/></svg><span>Export PDF</span></button>
+          <div class="pop" id="pop" role="dialog" aria-label="Date range" hidden>
+            <div class="presets" id="presets"></div>
+            <div class="dates"><label>From<input type="date" id="dFrom"></label><label>To<input type="date" id="dTo"></label></div>
+            <div class="err" id="dErr" role="alert"></div>
+            <button class="pill main" id="dApply" style="width:100%;justify-content:center">Apply dates</button></div></div></div>
+      <div id="note" class="note" hidden></div>
+
+      <section id="v-overview" class="grid">
+        <div class="card s8"><div class="ch"><span class="ic"><svg class="i"><use href="#bars"/></svg></span><h2 id="trendT">Performance overview</h2>
+          <select id="metric" aria-label="Metric"><option value="n">Events over limit</option><option value="max">Top speed</option><option value="avg">Average speed</option><option value="near">Closest distance</option></select>
+          <div class="seg" id="gran" role="group" aria-label="Group by"><button data-g="day">Daily</button><button data-g="week">Weekly</button><button data-g="month">Monthly</button></div></div>
+          <div class="chart" id="cTrend"></div></div>
+        <div class="card s4"><div class="ch"><span class="ic"><svg class="i"><use href="#speed"/></svg></span><h2>Live speed</h2><span class="mute" id="dev"></span></div>
+          <div id="gauge"><svg viewBox="0 0 200 118" role="img" aria-label="Live speed gauge"><path d="M22 100A78 78 0 0 1 178 100" fill="none" stroke="#dcebec" stroke-width="22" stroke-linecap="round"/><path id="arc" d="M22 100A78 78 0 0 1 178 100" fill="none" stroke="#0b5c68" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200"/>
+            <text id="spd" x="100" y="90" text-anchor="middle" style="font-size:38px;font-weight:600;fill:#10282c">-</text><text x="100" y="110" text-anchor="middle" style="font-size:13px;fill:#526669">km/h</text></svg></div>
+          <div class="facts"><div><span class="mute">Distance</span><b id="dist">-</b></div><div><span class="mute">Limit</span><b id="lim">-</b></div></div></div>
+        <div class="s3 stack"><div class="card"><div class="ch"><span class="ic"><svg class="i"><use href="#warn"/></svg></span><h2>Events over limit</h2></div><div class="num" id="k0"></div><span class="chip" id="c0"></span></div>
+          <div class="card"><div class="ch"><span class="ic"><svg class="i"><use href="#speed"/></svg></span><h2>Top speed</h2></div><div class="num" id="k1"></div><span class="chip" id="c1"></span></div></div>
+        <div class="card s6"><div class="ch"><span class="ic"><svg class="i"><use href="#clock"/></svg></span><h2>Events by hour of day</h2></div><div class="chart" id="cHour"></div></div>
+        <div class="s3 stack"><div class="card"><div class="ch"><span class="ic"><svg class="i"><use href="#ruler"/></svg></span><h2>Closest distance</h2></div><div class="num" id="k2"></div><span class="chip" id="c2"></span></div>
+          <div class="card"><div class="ch"><span class="ic"><svg class="i"><use href="#clock"/></svg></span><h2>Average duration</h2></div><div class="num" id="k3"></div><span class="chip" id="c3"></span></div></div>
+        <div class="card s7"><div class="ch"><span class="ic"><svg class="i"><use href="#speed"/></svg></span><h2>Live speed, last 2 minutes</h2></div><div class="chart" id="cLive" style="min-height:210px"></div></div>
+        <div class="card s5"><div class="ch"><span class="ic"><svg class="i"><use href="#list"/></svg></span><h2>Latest events</h2><a href="#events" style="color:var(--teal);font-weight:600;padding:8px 0">See all</a></div><div class="tw"><table><thead><tr><th>Time</th><th>Top speed</th><th>Distance</th></tr></thead><tbody id="latest"></tbody></table></div></div>
+      </section>
+
+      <section id="v-analysis" class="grid" hidden>
+        <div class="card s7"><div class="ch"><h2>What the data shows</h2></div><ul class="ins" id="ins"></ul></div>
+        <div class="card s5"><div class="ch"><h2>Compared with the previous period</h2></div><div class="tw"><table><thead><tr><th></th><th>This period</th><th>Previous</th></tr></thead><tbody id="cmp"></tbody></table></div><p class="mute" id="cmpN" style="margin-top:auto;padding-top:12px"></p></div>
+        <div class="card s12"><div class="ch"><h2>Busiest times of the week</h2><span class="mute" id="heatR" aria-live="polite"></span></div><div class="heat" id="heat"></div></div>
+        <div class="card s7"><div class="ch"><h2>Speed distribution</h2></div><div class="chart" id="cDist"></div></div>
+        <div class="card s5"><div class="ch"><h2>How far over the limit</h2></div><div id="sev" style="margin:auto 0"></div></div>
+      </section>
+
+      <section id="v-calendar" class="grid" hidden>
+        <div class="card s8"><div class="ch"><h2 id="calT" aria-live="polite" style="font-size:18px"></h2><button class="pill" id="calNow">Today</button><button class="round" id="calP" aria-label="Previous month"><svg class="i"><use href="#left"/></svg></button><button class="round" id="calX" aria-label="Next month"><svg class="i"><use href="#right"/></svg></button></div><div class="cal" id="calG"></div></div>
+        <div class="card s4"><div class="ch"><h2 id="dayT"></h2></div><p id="dayS" class="mute"></p><div class="tw" style="margin:10px 0"><table><tbody id="dayR"></tbody></table></div><button class="pill" id="dayUse" style="margin-top:auto;justify-content:center">Show this day in Overview</button></div>
+      </section>
+
+      <section id="v-events" class="grid" hidden>
+        <div class="card s12"><div class="ch"><h2 id="evT"></h2></div><div class="tw"><table><thead><tr id="evH"></tr></thead><tbody id="evR"></tbody></table></div><button class="pill" id="more" style="align-self:center;margin-top:14px">Show 50 more</button></div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+import { firebaseConfig, DEVICE_ID } from "./firebase-config.js";
+const $ = i => document.getElementById(i);
+const unconfigured = firebaseConfig.apiKey === "API_KEY";   // config not filled in: show sample data
+const demo = unconfigured || new URLSearchParams(location.search).has("demo");
+const MAX_ROWS = 5000;                                       // safety cap per query
+
+// ---------- dates ----------
+const day0 = (t, add = 0) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + add); };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fromIso = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const f = o => { const x = new Intl.DateTimeFormat("en-GB", o); return t => x.format(t); };
+const fDate = f({ day: "numeric", month: "short", year: "numeric" }), fDay = f({ day: "numeric", month: "short" }), fMon = f({ month: "short", year: "2-digit" }), fMonth = f({ month: "long", year: "numeric" }), fTime = f({ hour: "2-digit", minute: "2-digit", hour12: false }), fFull = f({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], WDL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const wd = t => (new Date(t).getDay() + 6) % 7, hh = h => String(h).padStart(2, "0") + ":00";
+const nDays = (a, b) => Math.round((b - a) / 864e5);
+
+// ---------- state ----------
+let refused = false, base = "", offset = 0, live = null, points = [], src = null, stopRange = null, stopCal = null, stopLive = null;
+let R = { from: day0(Date.now(), -29), to: day0(Date.now(), 1), preset: "30" };   // "to" is exclusive
+let gran = "day", metric = "n", cur = [], prev = [], loaded = false, capped = false, view = "overview", rows = 50, sort = { k: "ts", d: -1 };
+let calM = new Date(new Date().getFullYear(), new Date().getMonth(), 1), calEv = [], calSel = day0(Date.now());
+const now = () => Date.now() + offset;
+
+// ---------- statistics ----------
+const clean = o => Object.values(o || {}).map(e => ({ ts: +e.ts, v: +e.max_speed_kmh, d: +e.min_distance_cm, dur: +e.duration_ms, lim: +e.limit_kmh || 10 })).filter(e => [e.ts, e.v, e.d, e.dur].every(Number.isFinite)).sort((a, b) => a.ts - b.ts);
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const top = a => a.reduce((m, x) => m === null || x > m ? x : m, null), low = a => a.reduce((m, x) => m === null || x < m ? x : m, null);
+const stats = ev => ({ n: ev.length, max: top(ev.map(e => e.v)), avg: mean(ev.map(e => e.v)), near: low(ev.map(e => e.d)), dur: mean(ev.map(e => e.dur)) });
+const val = { n: x => x === null ? "-" : x.toLocaleString("en-GB"), max: x => x === null ? "-" : x.toFixed(1) + " km/h", avg: x => x === null ? "-" : x.toFixed(1) + " km/h", near: x => x === null ? "-" : Math.round(x) + " cm", dur: x => x === null ? "-" : (x / 1000).toFixed(1) + " s" };
+const names = { n: "Events over limit", max: "Top speed", avg: "Average speed", near: "Closest distance", dur: "Average duration" };
+const hours = ev => { const a = Array(24).fill(0); ev.forEach(e => a[new Date(e.ts).getHours()]++); return a; };
+const plural = (n, w) => `${n.toLocaleString("en-GB")} ${w}${n === 1 ? "" : "s"}`;
+
+function buckets(ev, from, to, g) {
+  const out = [], hourly = nDays(from, to) === 1 && g === "day";
+  let a = g === "week" ? day0(from, -wd(from)) : g === "month" ? new Date(from.getFullYear(), from.getMonth(), 1) : new Date(from);
+  while (a < to) {
+    const b = hourly ? new Date(+a + 36e5) : g === "week" ? day0(a, 7) : g === "month" ? new Date(a.getFullYear(), a.getMonth() + 1, 1) : day0(a, 1);
+    out.push({ a: +a, b: +b, ev: [], label: hourly ? hh(a.getHours()) : g === "month" ? fMon(a) : fDay(a), long: hourly ? `${fDay(a)}, ${hh(a.getHours())}` : g === "week" ? `Week of ${fDay(a)}` : g === "month" ? fMonth(a) : fDate(a) });
+    a = b;
+  }
+  let i = 0; for (const e of ev) { while (i < out.length && e.ts >= out[i].b) i++; if (i < out.length && e.ts >= out[i].a) out[i].ev.push(e); }
+  return out.map(b => ({ ...b, s: stats(b.ev) }));
+}
+function insights(ev, pv, r) {
+  if (!ev.length) return ["No events over the limit in this period."];
+  const n = nDays(r.from, r.to), out = [], s = stats(ev), span = n === 1 ? "previous day" : `previous ${n} days`;
+  if (pv.length) { const c = Math.round((ev.length / pv.length - 1) * 100); out.push(c === 0 ? `The number of events is about the same as the ${span} (${ev.length} and ${pv.length}).` : `Events ${c > 0 ? "rose" : "fell"} ${Math.abs(c)}% compared with the ${span} (${ev.length} now, ${pv.length} before).`); }
+  else out.push(`${plural(ev.length, "event")} recorded. There is no data from the ${span} to compare with.`);
+  const h = hours(ev), ph = h.indexOf(Math.max(...h));
+  if (ev.length >= 5) out.push(`The busiest hour is ${hh(ph)} to ${hh((ph + 1) % 24)}, with ${Math.round(h[ph] / ev.length * 100)}% of all events.`);
+  if (n >= 14 && ev.length >= 10) { const w = Array(7).fill(0); ev.forEach(e => w[wd(e.ts)]++); const m = w.indexOf(Math.max(...w)); out.push(`${WDL[m]} has the most events (${w[m]} of ${ev.length}).`); }
+  const over = ev.filter(e => e.v > e.lim * 1.5).length;
+  out.push(over ? `${plural(over, "event")} (${Math.round(over / ev.length * 100)}%) went more than 50% over the limit.` : "No event went more than 50% over the limit.");
+  const t = ev.find(e => e.v === s.max), c = ev.find(e => e.d === s.near);
+  out.push(`The top speed was ${val.max(s.max)} on ${fDay(t.ts)} at ${fTime(t.ts)}.`, `The closest object during an event was ${val.near(s.near)} away on ${fDay(c.ts)} at ${fTime(c.ts)}.`);
+  return out;
+}
+const severity = ev => [["Up to 25% over", 0, 1.25, "#7dbcc1"], ["25% to 50% over", 1.25, 1.5, "#2f8f98"], ["50% to 100% over", 1.5, 2, "#0b5c68"], ["More than double", 2, 1e9, "#b23a22"]].map(([l, a, b, c]) => ({ l, c, n: ev.filter(e => e.v / e.lim > a && e.v / e.lim <= b).length }));
+
+// ---------- charts ----------
+const nice = m => { if (m <= 4) return 4; const p = 10 ** Math.floor(Math.log10(m / 4)); return 4 * [1, 2, 3, 4, 5, 6, 8, 10].map(k => k * p).find(k => k * 4 >= m); };
+function curve(p) {                       // monotone cubic: smooth, but never dips below or above the real data
+  if (p.length < 2) return ""; const n = p.length, d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((p[i + 1][1] - p[i][1]) / (p[i + 1][0] - p[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+  let s = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) { const h = (p[i + 1][0] - p[i][0]) / 3; s += `C${[p[i][0] + h, p[i][1] + m[i] * h, p[i + 1][0] - h, p[i + 1][1] - m[i + 1] * h, p[i + 1][0], p[i + 1][1]].map(v => v.toFixed(1)).join(" ")}`; }
+  return s;
+}
+// o: { items:[{label,long,v}], fmt, name, limit, column, bars, pick, empty }
+function chart(el, o) {
+  el._o = o; const W = el.clientWidth; if (!W) return;
+  const it = o.items, vs = it.map(i => i.v).filter(v => v !== null), H = Math.max(o.h || 240, 200);
+  if (!vs.length || (!o.zeroOk && Math.max(...vs) === 0)) { el.innerHTML = `<div class="empty">${o.empty || "No events in this period."}</div>`; return; }
+  const L = 38, Rr = 14, T = 44, B = 28, max = nice(Math.max(...vs, o.limit || 0)), n = it.length, slot = (W - L - Rr) / n;
+  const x = i => L + slot * (i + .5), y = v => T + (1 - v / max) * (H - T - B), id = el.id;
+  let sel = el._i ?? o.pick ?? vs.length - 1; if (sel >= n || it[sel].v === null) sel = it.findLastIndex(i => i.v !== null);
+  let h = `<defs><linearGradient id="a${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8f98" stop-opacity=".38"/><stop offset="1" stop-color="#2f8f98" stop-opacity="0"/></linearGradient><linearGradient id="b${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5c68" stop-opacity=".12"/><stop offset="1" stop-color="#0b5c68" stop-opacity=".85"/></linearGradient></defs>`;
+  for (let k = 0; k <= 4; k++) { const v = max * k / 4; h += `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#e6edee"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(1)}</text>`; }
+  const cw = Math.max(slot, 22);
+  if (o.column) h += `<rect id="k${id}" y="${T - 10}" width="${cw}" height="${H - B - T + 10}" rx="8" fill="url(#b${id})"/>`;
+  if (o.bars) it.forEach((p, i) => { if (p.v) h += `<rect class="b" data-i="${i}" x="${x(i) - Math.min(slot * .36, 24)}" y="${y(p.v)}" width="${Math.min(slot * .72, 48)}" height="${H - B - y(p.v)}" rx="6" fill="${p.c || "#2f8f98"}"/>`; });
+  else {
+    let run = []; const runs = [run]; it.forEach((p, i) => { if (p.v === null) { if (run.length) runs.push(run = []); } else run.push([x(i), y(p.v), i]); });
+    for (const r of runs) if (r.length > 1) { const d = curve(r); h += `<path d="${d}L${r.at(-1)[0]} ${H - B}L${r[0][0]} ${H - B}Z" fill="url(#a${id})"/><path d="${d}" fill="none" stroke="#0b5c68" stroke-width="2.4" stroke-linecap="round"/>`; } else if (r.length) h += `<circle cx="${r[0][0]}" cy="${r[0][1]}" r="3.5" fill="#0b5c68"/>`;
+  }
+  if (o.limit) h += `<line x1="${L}" x2="${W - Rr}" y1="${y(o.limit)}" y2="${y(o.limit)}" stroke="#b23a22" stroke-dasharray="5 5"/><text x="${L + 6}" y="${y(o.limit) - 6}" style="fill:#b23a22;font-weight:600">Limit ${o.limit}</text>`;
+  const step = Math.ceil(n / Math.max(1, Math.floor((W - L) / (o.lw || 58))));
+  it.forEach((p, i) => { if (i % step === 0 && x(i) < W - 18) h += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle">${p.label}</text>`; });
+  h += `<g id="t${id}" pointer-events="none"><circle r="5.5" fill="#fff" stroke="#0b5c68" stroke-width="2.6"/><rect y="-46" height="34" rx="9" fill="#0b5c68"/><text y="-24" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:12.5px"></text></g>`;
+  const best = it.reduce((m, p) => p.v !== null && (m === null || p.v > m.v) ? p : m, null);
+  el.innerHTML = `<svg height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${o.name}. Highest: ${o.fmt(best.v)}, ${best.long}. Use the arrow keys to read each point.">${h}</svg>`;
+  const svg = el.firstChild, g = $("t" + id), tx = g.querySelector("text"), tr = g.querySelector("rect");
+  const put = i => {
+    if (i < 0 || i >= n || it[i].v === null) return; sel = i; tx.textContent = `${it[i].long}: ${o.fmt(it[i].v)}`;
+    const w = tx.getComputedTextLength() + 22, cx = x(i), sh = Math.min(Math.max(cx, w / 2 + 2), W - w / 2 - 2) - cx, up = y(it[i].v) > 48;
+    g.setAttribute("transform", `translate(${cx} ${y(it[i].v)})`); tr.setAttribute("width", w); tr.setAttribute("x", sh - w / 2); tr.setAttribute("y", up ? -46 : 12); tx.setAttribute("x", sh); tx.setAttribute("y", up ? -24 : 34);
+    if (o.column) $("k" + id).setAttribute("x", Math.min(Math.max(cx - cw / 2, L), W - Rr - cw));
+  };
+  put(sel);
+  svg.onpointermove = svg.onpointerdown = e => { const i = Math.floor((e.clientX - svg.getBoundingClientRect().left - L) / slot); if (it[i] && it[i].v !== null) { el._i = i; put(i); } };
+  svg.onpointerleave = () => { el._i = undefined; put(o.pick ?? it.findLastIndex(p => p.v !== null)); };
+  svg.onkeydown = e => { const s = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!s) return; e.preventDefault(); let i = sel + s; while (it[i] && it[i].v === null) i += s; if (it[i]) { el._i = i; put(i); svg.setAttribute("aria-label", tx.textContent); } };
+}
+const ro = new ResizeObserver(es => es.forEach(e => { if (e.target._o && e.target._w !== e.target.clientWidth) { e.target._w = e.target.clientWidth; chart(e.target, e.target._o); } }));
+["cTrend", "cHour", "cLive", "cDist"].forEach(i => ro.observe($(i)));
+
+// ---------- rendering ----------
+const cells = (tb, list) => tb.replaceChildren(...list.map(r => { const tr = document.createElement("tr"); r.forEach(c => { const td = document.createElement("td"); td.textContent = c; tr.append(td); }); return tr; }));
+const loadingTxt = "Loading events...";
+function render() {
+  document.querySelectorAll("#gran button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === gran));
+  const last = day0(R.to, -1); $("rangeTxt").textContent = +R.from === +last ? fDate(R.from) : `${fDay(R.from)} - ${fDate(last)}`;
+  if (capped) note(`Only the latest ${MAX_ROWS.toLocaleString("en-GB")} events are loaded. Choose a shorter date range for exact totals.`);
+  ({ overview: rOverview, analysis: rAnalysis, calendar: rCalendar, events: rEvents })[view]();
+}
+function rOverview() {
+  const s = stats(cur), p = stats(prev), empty = loaded ? undefined : loadingTxt;
+  [["n", "n"], ["max", "max"], ["near", "near"], ["dur", "dur"]].forEach(([k], i) => {
+    const [a, u] = loaded ? val[k](s[k]).split(" ") : ["..."]; $("k" + i).innerHTML = a + (u ? ` <small>${u}</small>` : "");
+    const c = $("c" + i); let t = "No earlier data", bad = false;
+    if (loaded && s[k] !== null && p[k]) { const d = Math.round((s[k] / p[k] - 1) * 100); t = d === 0 ? "Same as previous period" : `${d > 0 ? "+" : "-"}${Math.abs(d)}% vs previous`; bad = k === "near" ? d < 0 : d > 0; }
+    c.textContent = t; c.className = "chip" + (bad ? " up" : "");
+  });
+  const bs = buckets(cur, R.from, R.to, gran), t = now();
+  chart($("cTrend"), { name: names[metric], fmt: val[metric], h: 262, empty, items: bs.map(b => ({ label: b.label, long: b.long, v: b.a > t ? null : metric === "n" ? b.s.n : b.s[metric] })), pick: metric === "n" ? bs.reduce((m, b, i) => b.s.n >= bs[m].s.n ? i : m, 0) : undefined });
+  const h = hours(cur); chart($("cHour"), { name: "Events by hour of day", fmt: v => plural(v, "event"), column: true, h: 262, lw: 44, empty, pick: h.indexOf(Math.max(...h)), items: h.map((v, i) => ({ label: String(i).padStart(2, "0"), long: `${hh(i)} to ${hh((i + 1) % 24)}`, v })) });
+  cells($("latest"), cur.slice(-5).reverse().map(e => [`${fDay(e.ts)}, ${fTime(e.ts)}`, val.max(e.v), val.near(e.d)]));
+  if (!cur.length) cells($("latest"), [[loaded ? "No events in this period." : loadingTxt]]);
+  drawLive();
+}
+function rAnalysis() {
+  const li = (loaded ? insights(cur, prev, R) : [loadingTxt]).map(t => { const l = document.createElement("li"); l.textContent = t; return l; }); $("ins").replaceChildren(...li);
+  const s = stats(cur), p = stats(prev); cells($("cmp"), ["n", "max", "avg", "near", "dur"].map(k => [names[k], val[k](s[k]), val[k](p[k])]));
+  const n = nDays(R.from, R.to); $("cmpN").textContent = `Previous period: ${fDate(day0(R.from, -n))}${n > 1 ? " to " + fDate(day0(R.from, -1)) : ""}.`;
+  const m = Array.from({ length: 7 }, () => Array(24).fill(0)); cur.forEach(e => m[wd(e.ts)][new Date(e.ts).getHours()]++); const mx = Math.max(1, ...m.flat());
+  let h = "<span></span>" + Array.from({ length: 24 }, (_, i) => `<span class="h">${i % 3 ? "" : String(i).padStart(2, "0")}</span>`).join("");
+  m.forEach((r, d) => { h += `<span>${WD[d]}</span>` + r.map((c, i) => `<i data-t="${WDL[d]}, ${hh(i)} to ${hh((i + 1) % 24)}: ${plural(c, "event")}" style="background:${c ? `color-mix(in srgb,#0b5c68 ${Math.round(18 + c / mx * 82)}%,#e4f0f0)` : "#f0f5f5"}"></i>`).join(""); });
+  $("heat").innerHTML = h; const pk = m.flat().indexOf(Math.max(...m.flat())), def = cur.length ? `Peak: ${WDL[Math.floor(pk / 24)]}, ${hh(pk % 24)} to ${hh((pk % 24 + 1) % 24)}, ${plural(mx, "event")}` : "No events in this period.";
+  $("heatR").textContent = def; $("heat").onpointerover = e => $("heatR").textContent = e.target.dataset.t || def; $("heat").onpointerleave = () => $("heatR").textContent = def;
+  const lo = cur.length ? Math.floor(low(cur.map(e => e.v)) / 2) * 2 : 0, w = cur.length ? Math.max(2, Math.ceil((s.max - lo) / 24) * 2) : 2, bins = [];
+  for (let a = lo; cur.length && a <= s.max; a += w) bins.push({ label: String(a), long: `${a} to ${a + w} km/h`, v: cur.filter(e => e.v >= a && e.v < a + w).length });
+  chart($("cDist"), { name: "Speed distribution", fmt: v => plural(v, "event"), bars: true, lw: 40, items: bins, empty: loaded ? undefined : loadingTxt, pick: bins.length ? bins.reduce((b, x, i) => x.v > bins[b].v ? i : b, 0) : undefined });
+  $("sev").innerHTML = severity(cur).map(x => `<div class="bar"><span>${x.l}</span><div><i style="width:${cur.length ? x.n / cur.length * 100 : 0}%;background:${x.c}"></i></div><b>${x.n} (${cur.length ? Math.round(x.n / cur.length * 100) : 0}%)</b></div>`).join("");
+}
+function rCalendar() {
+  $("calT").textContent = fMonth(calM); const y = calM.getFullYear(), mo = calM.getMonth(), days = new Date(y, mo + 1, 0).getDate(), by = {};
+  calEv.forEach(e => (by[new Date(e.ts).getDate()] ||= []).push(e)); const mx = Math.max(1, ...Object.values(by).map(a => a.length)), today = +day0(now());
+  $("calG").innerHTML = WD.map(d => `<div class="wd">${d}</div>`).join("") + "<span></span>".repeat(wd(calM)) + Array.from({ length: days }, (_, i) => {
+    const d = new Date(y, mo, i + 1), ev = by[i + 1] || [], q = ev.length / mx, dark = q > .55;
+    return `<button data-d="${i + 1}" ${+d > today ? "disabled" : ""} class="${+d === today ? "now" : ""}" aria-pressed="${+d === +calSel}" aria-label="${fFull(d)}, ${plural(ev.length, "event")}" style="${ev.length ? `background:color-mix(in srgb,#0b5c68 ${Math.round(dark ? 62 + q * 30 : 10 + q * 45)}%,#fff);color:${dark ? "#fff" : "var(--ink)"}` : ""}"><b>${i + 1}</b>${ev.length ? `<em>${ev.length}<small> ${ev.length === 1 ? "event" : "events"}</small></em>` : ""}</button>`; }).join("");
+  $("calX").disabled = new Date(y, mo + 1, 1) > now(); $("calX").style.opacity = $("calX").disabled ? .4 : 1;
+  const ev = calEv.filter(e => +day0(e.ts) === +calSel), s = stats(ev); $("dayT").textContent = fFull(calSel);
+  $("dayS").textContent = ev.length ? `${plural(ev.length, "event")}. Top speed ${val.max(s.max)}, closest ${val.near(s.near)}.` : "No events on this day.";
+  cells($("dayR"), ev.slice(-8).reverse().map(e => [fTime(e.ts), val.max(e.v), val.near(e.d)]));
+}
+const cols = [["ts", "Date and time", e => `${fDate(e.ts)}, ${fTime(e.ts)}`], ["v", "Top speed", e => val.max(e.v)], ["lim", "Limit", e => e.lim + " km/h"], ["d", "Closest distance", e => val.near(e.d)], ["dur", "Duration", e => val.dur(e.dur)]];
+function rEvents() {
+  $("evT").textContent = loaded ? plural(cur.length, "event") + " in this period" : loadingTxt;
+  $("evH").innerHTML = cols.map(([k, t]) => `<th ${sort.k === k ? `aria-sort="${sort.d > 0 ? "ascending" : "descending"}"` : ""}><button data-k="${k}">${t}${sort.k === k ? (sort.d > 0 ? " ↑" : " ↓") : ""}</button></th>`).join("");
+  cells($("evR"), [...cur].sort((a, b) => (a[sort.k] - b[sort.k]) * sort.d || b.ts - a.ts).slice(0, rows).map(e => cols.map(c => c[2](e)))); $("more").hidden = cur.length <= rows;
+}
+function drawLive() {
+  const T = now(), on = live && T - live.ts < 15000, good = on && live.signal, L = live ? +live.limit_kmh : 10, s = $("state");
+  s.textContent = !live ? "No data yet" : !on ? "ESP32 offline" : !live.signal ? "No LiDAR signal" : live.alert ? "Too fast" : "Normal"; s.className = good && !live.alert ? "" : "bad"; if (refused) { s.textContent = "Access denied"; s.className = "bad"; }
+  if (view !== "overview") return;
+  $("spd").textContent = good ? (+live.speed_kmh).toFixed(1) : "-"; $("dist").textContent = good ? +live.distance_cm + " cm" : "-"; $("lim").textContent = live ? L + " km/h" : "-";
+  const p = good ? Math.min(100, live.speed_kmh / (L * 2) * 100) : 0; $("arc").setAttribute("stroke-dasharray", `${p} 200`); $("arc").style.opacity = p < .5 ? 0 : 1; $("arc").setAttribute("stroke", good && live.alert ? "#b23a22" : "#0b5c68");
+  points = points.filter(q => T - q.t < 12e4);
+  const items = Array.from({ length: 60 }, (_, i) => { const a = T - 12e4 + i * 2000, q = points.filter(z => z.t >= a - 3000 && z.t < a + 2000), ago = Math.round((T - a) / 1000); return { label: ago % 60 ? ago + "s" : ago / 60 + "m", long: `${ago} s ago`, v: q.length ? q.at(-1).v : null }; });
+  chart($("cLive"), { name: "Live speed", fmt: v => v.toFixed(1) + " km/h", limit: L, h: 215, items, zeroOk: true, empty: "No live data in the last 2 minutes." });
+}
+function onLive(v) { live = v; if (v && v.signal && now() - v.ts < 15000 && points.at(-1)?.t !== v.ts) points.push({ t: v.ts, v: +v.speed_kmh }); drawLive(); }
+const note = (t, bad) => { t ||= base; $("note").hidden = !t; $("note").textContent = t || ""; $("note").className = "note" + (bad ? " bad" : ""); };
+let tt; const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(tt); tt = setTimeout(() => $("toast").hidden = true, 4500); };
+
+// ---------- range, views ----------
+const PRE = [["1", "Today"], ["7", "Last 7 days"], ["30", "Last 30 days"], ["90", "Last 90 days"], ["m", "This month"], ["y", "This year"]];
+function preset(p) { const to = day0(now(), 1), d = new Date(now()); return { preset: p, to, from: p === "m" ? new Date(d.getFullYear(), d.getMonth(), 1) : p === "y" ? new Date(d.getFullYear(), 0, 1) : day0(now(), 1 - p) }; }
+function setRange(r) { R = r; const n = nDays(R.from, R.to); if ((gran === "month" && n < 59) || (gran === "week" && n < 14)) gran = "day"; load(); }
+function load() {
+  stopRange?.(); loaded = false; capped = false; cur = []; prev = []; rows = 50; note(); $("pdf").disabled = true; ["cTrend", "cHour", "cDist"].forEach(i => $(i)._i = undefined);
+  const pf = +day0(R.from, -nDays(R.from, R.to)), a = +R.from;
+  stopRange = src.events(pf, +R.to - 1, all => { capped = all.length >= MAX_ROWS; prev = all.filter(e => e.ts < a); cur = all.filter(e => e.ts >= a); loaded = true; $("pdf").disabled = false; render(); }); if (!loaded) render();
+}
+function loadCal() { stopCal?.(); calEv = []; stopCal = src.events(+calM, +new Date(calM.getFullYear(), calM.getMonth() + 1, 1) - 1, e => { calEv = e; if (view === "calendar") rCalendar(); }); if (view === "calendar") rCalendar(); }
+const HEAD = { overview: ["Welcome back", "Here is how speed looks at your sensor."], analysis: ["Analysis", "Patterns and changes in the selected period."], calendar: ["Calendar", "Darker days have more events. Select a day for details."], events: ["Events", "Every time the speed went over the limit."] };
+function route(focus) { const h = location.hash.slice(1); view = HEAD[h] ? h : "overview"; Object.keys(HEAD).forEach(v => $("v-" + v).hidden = v !== view); document.querySelectorAll("nav a").forEach(a => a.hash === "#" + view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); $("title").textContent = HEAD[view][0]; $("sub").textContent = HEAD[view][1]; $("rangeBtn").hidden = view === "calendar"; if (src) render(); if (focus) { scrollTo(0, 0); $("title").focus({ preventScroll: true }); } }
+addEventListener("hashchange", () => { pop(false); route(true); });
+const pop = o => { $("pop").hidden = !o; $("rangeBtn").setAttribute("aria-expanded", o); if (o) { $("dErr").textContent = ""; $("dFrom").value = iso(R.from); $("dTo").value = iso(day0(R.to, -1)); $("dFrom").max = $("dTo").max = iso(day0(now())); $("presets").innerHTML = PRE.map(([k, t]) => `<button type="button" data-p="${k}" aria-pressed="${R.preset === k}">${t}</button>`).join(""); } };
+$("rangeBtn").onclick = () => pop($("pop").hidden);
+$("presets").onclick = e => { const p = e.target.dataset.p; if (p) { pop(false); setRange(preset(p)); $("rangeBtn").focus(); } };
+$("dApply").onclick = () => { const a = $("dFrom").value, b = $("dTo").value; if (!a || !b) return $("dErr").textContent = "Choose both dates."; if (a > b) return $("dErr").textContent = "The From date must be before the To date."; pop(false); setRange({ from: fromIso(a), to: day0(fromIso(b), 1), preset: "" }); $("rangeBtn").focus(); };
+document.addEventListener("pointerdown", e => { if (!$("pop").hidden && !e.target.closest("#pop,#rangeBtn")) pop(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pop").hidden) { pop(false); $("rangeBtn").focus(); } });
+$("gran").onclick = e => { const g = e.target.dataset.g; if (!g) return; gran = g; $("cTrend")._i = undefined; const n = nDays(R.from, R.to);
+  if (g === "week" && n < 28) { R = { from: day0(R.to, -84), to: R.to, preset: "" }; load(); toast("Date range widened to 12 weeks for the weekly graph."); }
+  else if (g === "month" && n < 89) { const l = day0(R.to, -1); R = { from: new Date(l.getFullYear(), l.getMonth() - 11, 1), to: R.to, preset: "" }; load(); toast("Date range widened to 12 months for the monthly graph."); } else render(); };
+$("metric").onchange = e => { metric = e.target.value; $("cTrend")._i = undefined; render(); };
+const calGo = d => { calM = new Date(calM.getFullYear(), calM.getMonth() + d, 1); const t = day0(now()); calSel = t.getMonth() === calM.getMonth() && t.getFullYear() === calM.getFullYear() ? t : calM; loadCal(); };
+$("calP").onclick = () => calGo(-1); $("calX").onclick = () => calGo(1); $("calNow").onclick = () => { const t = new Date(now()); calM = new Date(t.getFullYear(), t.getMonth(), 1); calGo(0); };
+$("calG").onclick = e => { const b = e.target.closest("button"); if (!b) return; calSel = new Date(calM.getFullYear(), calM.getMonth(), +b.dataset.d); rCalendar(); $("calG").querySelector(`[data-d="${b.dataset.d}"]`).focus(); };
+$("dayUse").onclick = () => { setRange({ from: calSel, to: day0(calSel, 1), preset: "" }); location.hash = "overview"; };
+$("evH").onclick = e => { const k = e.target.dataset.k; if (!k) return; sort = { k, d: sort.k === k ? -sort.d : -1 }; rEvents(); $("evH").querySelector(`[data-k=${k}]`).focus(); };
+$("more").onclick = () => { rows += 50; rEvents(); };
+setInterval(() => { if (!$("app").hidden) drawLive(); }, 1000);
+
+// ---------- PDF ----------
+const lib = () => window.jspdf ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/jspdf@3.0.4/dist/jspdf.umd.min.js"; s.integrity = "sha384-5D+9rOA7QhIVVlbglgjfeZ3vcuDz3a+TTrJbV3qiZqHpkTOTowdlTqQXF8E8pw/j"; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("offline")); }; document.head.append(s); });
+function buildPdf() {
+  const D = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }), X = 16, W = 178, INK = [16, 40, 44], MU = [82, 102, 105], TE = [11, 92, 104]; let y = 20;
+  // On the calendar page the report covers the month on screen
+  const r = view === "calendar" ? { from: calM, to: new Date(calM.getFullYear(), calM.getMonth() + 1, 1) } : R, ev = view === "calendar" ? calEv : cur, pv = view === "calendar" ? null : prev, g = view === "calendar" ? "day" : gran;
+  const txt = (t, x, yy, o = {}) => { D.setFont("helvetica", o.b ? "bold" : "normal").setFontSize(o.s || 10).setTextColor(...(o.c || INK)); D.text(String(t), x, yy, { align: o.a || "left" }); };
+  const room = h => { if (y + h > 280) { D.addPage(); y = 20; } };
+  const h2 = t => { room(16); txt(t, X, y, { b: 1, s: 13, c: TE }); y += 7; };
+  txt("IoV Safe Speed report", X, y, { b: 1, s: 20, c: TE }); y += 8;
+  const l = day0(r.to, -1); txt(`${fDate(r.from)}${+l > +r.from ? " to " + fDate(l) : ""}   |   Device: ${DEVICE_ID}${demo ? "   |   SAMPLE DATA" : ""}`, X, y, { s: 11 }); y += 5.5;
+  txt(`Generated ${fDate(now())}, ${fTime(now())}`, X, y, { s: 9, c: MU }); y += 9;
+  const s = stats(ev), p = pv && stats(pv);
+  ["n", "max", "near", "dur"].forEach((k, i) => { const x = X + i * 45; D.setFillColor(237, 245, 245).roundedRect(x, y, 43, 24, 3, 3, "F"); txt(names[k], x + 4, y + 6.5, { s: 8.5, c: MU }); txt(val[k](s[k]), x + 4, y + 14.5, { b: 1, s: 14 }); if (p) txt("Previous: " + val[k](p[k]), x + 4, y + 20.5, { s: 8, c: MU }); }); y += 34;
+  const graph = (title, it, fmt) => { h2(title); room(56); const vs = it.map(i => i.v || 0), m = nice(Math.max(...vs)), H = 44, x0 = X + 10, w = W - 10, sl = w / it.length;
+    if (!Math.max(...vs)) { txt("No events in this period.", X, y + 3, { c: MU }); y += 12; return; }
+    for (let k = 0; k <= 4; k++) { const yy = y + H - H * k / 4; D.setDrawColor(222, 232, 233).setLineWidth(.2).line(x0, yy, x0 + w, yy); txt(+(m * k / 4).toFixed(1), x0 - 2, yy + 1, { s: 7.5, c: MU, a: "right" }); }
+    D.setFillColor(...TE); const st = Math.ceil(it.length / 13); it.forEach((q, i) => { const bh = (q.v || 0) / m * H; if (bh) D.setFillColor(...TE).rect(x0 + sl * i + sl * .16, y + H - bh, sl * .68, bh, "F"); if (i % st === 0) txt(q.label, x0 + sl * (i + .5), y + H + 4.5, { s: 7.5, c: MU, a: "center" }); }); D.setFillColor(...TE); y += H + 14; };
+  const word = { day: nDays(r.from, r.to) === 1 ? "hour" : "day", week: "week", month: "month" }[g], bs = buckets(ev, r.from, r.to, g);
+  graph(`Events per ${word}`, bs.map(b => ({ label: b.label, v: b.s.n }))); graph(`Top speed per ${word} (km/h)`, bs.map(b => ({ label: b.label, v: b.s.max }))); 
+  graph("Events by hour of day", hours(ev).map((v, i) => ({ label: String(i).padStart(2, "0"), v })));
+  h2("Analysis"); (pv ? insights(ev, pv, r) : insights(ev, [], r).filter(t => !/no data from/.test(t))).forEach(t => { D.setFont("helvetica", "normal").setFontSize(10); const q = D.splitTextToSize(t, W); room(q.length * 5 + 2); txt(q.join("\n"), X, y); y += q.length * 5 + 1.5; }); y += 3;
+  const sv = severity(ev); if (ev.length) { h2("How far over the limit"); sv.forEach(q => { room(7); txt(q.l, X, y); txt(`${q.n} (${Math.round(q.n / ev.length * 100)}%)`, X + 60, y, { a: "right" }); y += 5.5; }); y += 5; }
+  if (ev.length) { const mx = 500, list = [...ev].reverse().slice(0, mx), cx = [X, X + 52, X + 84, X + 112, X + 150], hd = () => { cols.forEach((c, i) => txt(c[1], cx[i], y, { b: 1, s: 9, c: MU })); y += 2; D.setDrawColor(190, 208, 210).line(X, y, X + W, y); y += 4.5; };
+    h2(`Events${ev.length > mx ? ` (latest ${mx} of ${ev.length})` : ` (${ev.length})`}`); room(14); hd(); list.forEach(e => { if (y > 279) { D.addPage(); y = 20; hd(); } cols.forEach((c, i) => txt(c[2](e), cx[i], y, { s: 9 })); y += 5.2; }); }
+  const n = D.getNumberOfPages(); for (let i = 1; i <= n; i++) { D.setPage(i); txt(`Page ${i} of ${n}`, X + W, 290, { s: 8, c: MU, a: "right" }); }
+  D.save(`IoV_Report_${iso(r.from)}_to_${iso(l)}.pdf`);
+}
+$("pdf").onclick = async () => { const b = $("pdf"), s = b.querySelector("span"); b.disabled = true; s.textContent = "Creating..."; try { await lib(); buildPdf(); toast("PDF report downloaded."); } catch (e) { console.error(e); toast(e.message === "offline" ? "The PDF tool could not load. Check your internet and try again." : "The PDF could not be created. Please try again."); } b.disabled = false; s.textContent = "Export PDF"; };
+
+// ---------- data sources ----------
+$("dev").textContent = DEVICE_ID;
+const start = () => { route(); load(); loadCal(); };
+if (demo) {
+  const rnd = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }, all = {}, t0 = day0(Date.now(), -420);
+  for (let d = 0; d <= 420; d++) { const D = day0(t0, d), w = wd(D), n = Math.round((w > 4 ? 2 : 6) * (.7 + .5 * Math.sin(d / 23)) + rnd(d) * 4);
+    for (let i = 0; i < n; i++) { const q = d * 40 + i, z = rnd(q + .3), h = z < .3 ? 7 + rnd(q + .1) * 2 : z < .68 ? 16.5 + rnd(q + .2) * 2.5 : 6 + rnd(q + .4) * 16, ts = +D + h * 36e5; if (ts < Date.now()) all[q] = { ts, max_speed_kmh: +(10.2 + rnd(q + .5) ** 2.4 * 14).toFixed(1), min_distance_cm: Math.round(60 + rnd(q + .6) * 520), duration_ms: Math.round(400 + rnd(q + .7) * 3200), limit_kmh: 10 }; } }
+  const list = clean(all); src = { events: (a, b, cb) => { cb(list.filter(e => e.ts >= a && e.ts <= b)); return () => {}; } };
+  $("app").hidden = false; $("out").hidden = true; $("dev").textContent = "Sample data"; 
+  const v = t => Math.max(0, 6 + 5 * Math.sin(t / 9000) + 3 * Math.sin(t / 2300)); for (let t = Date.now() - 119e3; t < Date.now(); t += 1000) points.push({ t, v: v(t) });
+  const tick = () => { const s = v(Date.now()); onLive({ ts: Date.now(), speed_kmh: s, distance_cm: Math.round(300 + 100 * Math.cos(Date.now() / 9000)), signal: true, alert: s > 10, limit_kmh: 10 }); };
+  if (unconfigured) base = "This is sample data. Fill in firebase-config.js to see your own sensor.";
+  start(); tick(); setInterval(tick, 1000); 
+} else {
+  const MSG = { "auth/invalid-credential": "Wrong email or password.", "auth/too-many-requests": "Too many attempts. Wait a while, then try once more.", "auth/quota-exceeded": "Firebase has paused logins for this project because of too many attempts. Wait before trying again.", "auth/network-request-failed": "No connection to Firebase. Check your internet." };
+  try {
+    const V = "https://www.gstatic.com/firebasejs/10.12.2/", [{ initializeApp }, A, F] = await Promise.all(["app", "auth", "database"].map(m => import(`${V}firebase-${m}.js`)));
+    const app = initializeApp(firebaseConfig), auth = A.getAuth(app), db = F.getDatabase(app), denied = e => { console.error(e); note("Access denied by Firebase. Check that your user UID is in the database Rules, and that the Rules are published.", true); refused = true; drawLive(); };
+    let stops = [];
+    A.onAuthStateChanged(auth, u => {
+      [...stops, stopRange, stopCal].forEach(x => x?.()); stops = []; stopRange = stopCal = null; live = null; points = []; refused = false; $("app").hidden = !u; $("login").hidden = !!u; if (!u) { src = null; return; }
+      src = { events: (a, b, cb) => F.onValue(F.query(F.ref(db, "events/" + DEVICE_ID), F.orderByChild("ts"), F.startAt(a), F.endAt(b), F.limitToLast(MAX_ROWS)), s => cb(clean(s.val())), denied) };
+      stops = [F.onValue(F.ref(db, ".info/serverTimeOffset"), s => offset = s.val() || 0), F.onValue(F.ref(db, "live/" + DEVICE_ID), s => onLive(s.val()), denied)]; start();
+    });
+    $("login").onsubmit = async e => { e.preventDefault(); $("err").textContent = ""; $("go").disabled = true; try { await A.signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); $("pw").value = ""; } catch (x) { $("err").textContent = MSG[x.code] || (/quota/i.test(x.message) ? MSG["auth/quota-exceeded"] : `Login failed (${x.code || x.message}).`); } $("go").disabled = false; };
+    $("out").onclick = () => A.signOut(auth);
+  } catch (e) { console.error(e); $("login").hidden = false; $("go").disabled = true; $("err").textContent = "Firebase could not load. Check your internet and firebase-config.js, then refresh."; }
+}
+</script></body></html>

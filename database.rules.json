@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "live": {
+      "$device": {
+        ".read": "auth != null && auth.uid === 'PASTE_USER_UID'",
+        ".write": "auth != null && auth.uid === 'PASTE_USER_UID'"
+      }
+    },
+    "events": {
+      "$device": {
+        ".read": "auth != null && auth.uid === 'PASTE_USER_UID'",
+        ".write": "auth != null && auth.uid === 'PASTE_USER_UID'",
+        ".indexOn": ["ts"]
+      }
+    }
+  }
+}
