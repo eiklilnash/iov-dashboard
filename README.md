@@ -16,3 +16,6 @@
 ## Security
 - The firmware contains your WiFi and Firebase passwords. Never upload it to a public repo.
 - The ESP32 encrypts traffic but does not verify the server certificate (setInsecure). Fine for a prototype, not for production.
+
+## Server
+- py -m http.server 8000
